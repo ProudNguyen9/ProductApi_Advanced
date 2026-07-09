@@ -14,5 +14,6 @@ public interface IProductRepository
     bool Exists(int id);
     void Save();
     bool ExistsByNameAndCategory(string name, int categoryId);
+    bool ExistsByNameAndCategory(string name, int categoryId, int exceptProductId);
 
 }

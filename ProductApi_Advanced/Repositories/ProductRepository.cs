@@ -66,6 +66,14 @@ public class ProductRepository : IProductRepository
             p.CategoryId == categoryId);
     }
 
+    public bool ExistsByNameAndCategory(string name, int categoryId, int exceptProductId)
+    {
+        return _context.Products.Any(p =>
+            p.Id != exceptProductId &&
+            p.Name == name &&
+            p.CategoryId == categoryId);
+    }
+
     public void Save()
     {
         _context.SaveChanges();

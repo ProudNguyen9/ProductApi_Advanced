@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using ProductApi_Advanced.DTOs;
+using ProductApi_Advanced.Models;
 using ProductApi_Advanced.Services;
 
 namespace ProductApi.Controllers;
@@ -23,7 +24,13 @@ public class ProductsController : ControllerBase
     {
         var products = _productService.GetAll(search, page, pageSize);
 
-        return Ok(products);
+        return Ok(new ApiResponse<List<ProductResponseDto>>
+        {
+            Success = true,
+            Message = "Lấy sản phẩm thành công",
+            Data = products,
+
+        });
     }
 
     [HttpGet("{id}")]
@@ -33,10 +40,20 @@ public class ProductsController : ControllerBase
 
         if (product == null)
         {
-            return NotFound("Không tìm thấy sản phẩm.");
+            return NotFound(new ApiResponse<object>
+            {
+                Success = false,
+                Message = "Không tìm thấy sản phẩm",
+                Data = null
+            });
         }
 
-        return Ok(product);
+        return Ok(new ApiResponse<ProductResponseDto>
+        {
+            Success = true,
+            Message = "Lấy sản phẩm thành công",
+            Data = product
+        });
     }
 
     [HttpPost]
@@ -44,7 +61,12 @@ public class ProductsController : ControllerBase
     {
         _productService.Add(dto);
 
-        return Ok("Thêm sản phẩm thành công.");
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Thêm sản phẩm thành công.",
+            Data = null
+        });
     }
 
     [HttpPut("{id}")]
@@ -52,7 +74,12 @@ public class ProductsController : ControllerBase
     {
         _productService.Update(id, dto);
 
-        return NoContent();
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Cập nhật thành công.",
+            Data = null
+        });
     }
 
     [HttpDelete("{id}")]
@@ -60,6 +87,11 @@ public class ProductsController : ControllerBase
     {
         _productService.Delete(id);
 
-        return NoContent();
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Xóa thành công.",
+            Data = null
+        });
     }
 }

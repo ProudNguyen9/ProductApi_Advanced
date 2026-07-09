@@ -6,9 +6,12 @@ using ProductApi_Advanced.Services;
 public class ProductService : IProductService
 {
     private readonly IProductRepository _productRepo;
-    public ProductService(IProductRepository productRepo)
+    private readonly ICategoryRepository _categoryRepo;
+
+    public ProductService(IProductRepository productRepo, ICategoryRepository categoryRepo)
     {
         _productRepo = productRepo;
+        _categoryRepo = categoryRepo;
     }
     public void Add(ProductCreateDto product)
     {
@@ -108,9 +111,22 @@ public class ProductService : IProductService
             throw new Exception("Không tìm thấy sản phẩm.");
         }
 
-        oldProduct.Name = product.Name.Trim();
+        if (!_categoryRepo.Exists(product.CategoryId))
+        {
+            throw new Exception("Không tìm thấy loại sản phẩm.");
+        }
+
+        var productName = product.Name.Trim();
+
+        if (_productRepo.ExistsByNameAndCategory(productName, product.CategoryId, id))
+        {
+            throw new Exception("Sản phẩm đã tồn tại trong cùng loại.");
+        }
+
+        oldProduct.Name = productName;
         oldProduct.Price = product.Price;
         oldProduct.Quantity = product.Quantity;
+        oldProduct.CategoryId = product.CategoryId;
         oldProduct.UpdatedAt = DateTime.UtcNow;
 
         _productRepo.Update(oldProduct);

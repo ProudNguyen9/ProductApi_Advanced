@@ -12,4 +12,7 @@ public class ProductUpdateDto
 
     [Range(0, int.MaxValue, ErrorMessage = "Số lượng không được âm")]
     public int Quantity { get; set; }
+
+    [Range(1, int.MaxValue, ErrorMessage = "Loại sản phẩm không hợp lệ")]
+    public int CategoryId { get; set; }
 }
