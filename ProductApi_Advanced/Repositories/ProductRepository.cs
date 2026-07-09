@@ -99,12 +99,7 @@ public class ProductRepository : IProductRepository
         _context.Products.Update(product);
     }
 
-    public void Delete(Product product)
-    {
-        product.IsDeleted = true;
-        product.UpdatedAt = DateTime.UtcNow;
-        _context.Products.Update(product);
-    }
+  
 
     public void Delete(int productId)
     {
@@ -122,7 +117,7 @@ public class ProductRepository : IProductRepository
     {
         return _context.Products.Any(p =>
             !p.IsDeleted &&
-            p.Name == name &&
+            p.Name.ToLower() == name.ToLower() &&
             p.CategoryId == categoryId);
     }
 
@@ -131,7 +126,7 @@ public class ProductRepository : IProductRepository
         return _context.Products.Any(p =>
             !p.IsDeleted &&
             p.Id != exceptProductId &&
-            p.Name == name &&
+            p.Name.ToLower() == name.ToLower() &&
             p.CategoryId == categoryId);
     }
 

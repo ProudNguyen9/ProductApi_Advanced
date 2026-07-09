@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using ProductApi_Advanced.DTOs;
-using ProductApi_Advanced.Models;
 using ProductApi_Advanced.Services;
 
-namespace ProductApi.Controllers;
+namespace ProductApi_Advanced.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]

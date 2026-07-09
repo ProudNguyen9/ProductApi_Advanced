@@ -18,7 +18,7 @@ public class ProductService : IProductService
     }
     public void Add(ProductCreateDto product)
     {
-
+        product.Name = product.Name.Trim();
         Product productModel = new Product();
         productModel = _mapper.Map<Product> (product);
         productModel.CreatedAt = DateTime.UtcNow;
@@ -71,19 +71,19 @@ public class ProductService : IProductService
         // Page phải >= 1
         if (query.Page < 1)
         {
-            query.Page = 1;
+           throw  new  BadRequestException("Page index phải lớn hơn 1");
         }
 
         // PageSize phải >= 1
         if (query.PageSize < 1)
         {
-            query.PageSize = 5;
+            throw  new  BadRequestException("PageSize  phải lớn hơn 1");
         }
 
         // Giới hạn số bản ghi tối đa mỗi trang
         if (query.PageSize > 100)
         {
-            query.PageSize = 100;
+             throw  new  BadRequestException("PageSize tối đa là 100");
         }
 
         // Xóa khoảng trắng đầu cuối của từ khóa
@@ -158,7 +158,7 @@ public class ProductService : IProductService
 
         if (_productRepo.ExistsByNameAndCategory(productName, product.CategoryId, id))
         {
-            throw new NotFoundException("Sản phẩm đã tồn tại trong cùng loại.");
+            throw new BadRequestException("Sản phẩm đã tồn tại trong cùng loại.");
         }
 
         oldProduct.Name = productName;

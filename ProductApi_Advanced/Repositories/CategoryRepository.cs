@@ -54,12 +54,12 @@ public class CategoryRepository : ICategoryRepository
 
     public bool ExistsByName(string name)
     {
-        return _context.Categories.Any(c => !c.IsDeleted && c.Name == name);
+        return _context.Categories.Any(c => !c.IsDeleted && c.Name.ToLower() == name.ToLower());
     }
 
     public bool ExistsByName(string name, int exceptCategoryId)
     {
-        return _context.Categories.Any(c => !c.IsDeleted && c.Id != exceptCategoryId && c.Name == name);
+        return _context.Categories.Any(c => !c.IsDeleted && c.Id != exceptCategoryId && c.Name.ToLower() == name.ToLower());
     }
 
     public bool HasProducts(int id)

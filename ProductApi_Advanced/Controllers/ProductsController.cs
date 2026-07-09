@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using ProductApi_Advanced.DTOs;
-using ProductApi_Advanced.Models;
+using ProductApi_Advanced.Exceptions;
 using ProductApi_Advanced.Services;
 
-namespace ProductApi.Controllers;
+namespace ProductApi_Advanced.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -37,12 +37,9 @@ public class ProductsController : ControllerBase
 
         if (product == null)
         {
-            return NotFound(new ApiResponse<object>
-            {
-                Success = false,
-                Message = "Không tìm thấy sản phẩm",
-                Data = null
-            });
+            throw new NotFoundException("Không tìm thấy sản phẩm"
+
+           );
         }
 
         return Ok(new ApiResponse<ProductResponseDto>
