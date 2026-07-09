@@ -15,13 +15,14 @@ public class CategoryRepository : ICategoryRepository
     public List<Category> GetAll()
     {
         return _context.Categories
+            .Where(c => !c.IsDeleted)
             .OrderBy(c => c.Id)
             .ToList();
     }
 
     public Category? GetById(int id)
     {
-        return _context.Categories.FirstOrDefault(c => c.Id == id);
+        return _context.Categories.FirstOrDefault(c => c.Id == id && !c.IsDeleted);
     }
 
     public void Add(Category category)
@@ -40,28 +41,30 @@ public class CategoryRepository : ICategoryRepository
 
         if (category != null)
         {
-            _context.Categories.Remove(category);
+            category.IsDeleted = true;
+            category.UpdatedAt = DateTime.UtcNow;
+            _context.Categories.Update(category);
         }
     }
 
     public bool Exists(int id)
     {
-        return _context.Categories.Any(c => c.Id == id);
+        return _context.Categories.Any(c => c.Id == id && !c.IsDeleted);
     }
 
     public bool ExistsByName(string name)
     {
-        return _context.Categories.Any(c => c.Name == name);
+        return _context.Categories.Any(c => !c.IsDeleted && c.Name == name);
     }
 
     public bool ExistsByName(string name, int exceptCategoryId)
     {
-        return _context.Categories.Any(c => c.Id != exceptCategoryId && c.Name == name);
+        return _context.Categories.Any(c => !c.IsDeleted && c.Id != exceptCategoryId && c.Name == name);
     }
 
     public bool HasProducts(int id)
     {
-        return _context.Products.Any(p => p.CategoryId == id);
+        return _context.Products.Any(p => p.CategoryId == id && !p.IsDeleted);
     }
 
     public void Save()

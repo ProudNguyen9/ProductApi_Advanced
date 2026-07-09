@@ -10,5 +10,7 @@ public class Category
 
     public DateTime? UpdatedAt { get; set; }
 
+    public bool IsDeleted { get; set; } = false;
+
     public List<Product> Products { get; set; } = new();
 }

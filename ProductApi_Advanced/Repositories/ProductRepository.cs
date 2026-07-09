@@ -58,6 +58,7 @@ public class ProductRepository : IProductRepository
     {
         var query = _context.Products
             .Include(p => p.Category)
+            .Where(p => !p.IsDeleted)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(queryDto.Search))
@@ -78,7 +79,7 @@ public class ProductRepository : IProductRepository
     {
         return _context.Products
             .Include(p => p.Category)
-            .FirstOrDefault(p => p.Id == id);
+            .FirstOrDefault(p => p.Id == id && !p.IsDeleted);
     }
 
     public void Add(Product product)
@@ -93,7 +94,9 @@ public class ProductRepository : IProductRepository
 
     public void Delete(Product product)
     {
-        _context.Products.Remove(product);
+        product.IsDeleted = true;
+        product.UpdatedAt = DateTime.UtcNow;
+        _context.Products.Update(product);
     }
 
     public void Delete(int productId)
@@ -102,13 +105,16 @@ public class ProductRepository : IProductRepository
 
         if (product != null)
         {
-            _context.Products.Remove(product);
+            product.IsDeleted = true;
+            product.UpdatedAt = DateTime.UtcNow;
+            _context.Products.Update(product);
         }
     }
 
     public bool ExistsByNameAndCategory(string name, int categoryId)
     {
         return _context.Products.Any(p =>
+            !p.IsDeleted &&
             p.Name == name &&
             p.CategoryId == categoryId);
     }
@@ -116,6 +122,7 @@ public class ProductRepository : IProductRepository
     public bool ExistsByNameAndCategory(string name, int categoryId, int exceptProductId)
     {
         return _context.Products.Any(p =>
+            !p.IsDeleted &&
             p.Id != exceptProductId &&
             p.Name == name &&
             p.CategoryId == categoryId);
@@ -128,6 +135,6 @@ public class ProductRepository : IProductRepository
 
     public bool Exists(int id)
     {
-        return _context.Products.Any(p => p.Id == id);
+        return _context.Products.Any(p => p.Id == id && !p.IsDeleted);
     }
 }
