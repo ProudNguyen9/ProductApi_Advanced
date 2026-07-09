@@ -28,4 +28,66 @@ public class CategoriesController : ControllerBase
             Data = categories
         });
     }
+
+    [HttpGet("{id}")]
+    public IActionResult GetById(int id)
+    {
+        var category = _categoryService.GetById(id);
+
+        if (category == null)
+        {
+            return NotFound(new ApiResponse<object>
+            {
+                Success = false,
+                Message = "Không tìm thấy loại sản phẩm",
+                Data = null
+            });
+        }
+
+        return Ok(new ApiResponse<CategoryResponseDto>
+        {
+            Success = true,
+            Message = "Lấy loại sản phẩm thành công",
+            Data = category
+        });
+    }
+
+    [HttpPost]
+    public IActionResult Create([FromBody] CategoryCreateDto dto)
+    {
+        _categoryService.Add(dto);
+
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Thêm loại sản phẩm thành công.",
+            Data = null
+        });
+    }
+
+    [HttpPut("{id}")]
+    public IActionResult Update(int id, [FromBody] CategoryUpdateDto dto)
+    {
+        _categoryService.Update(id, dto);
+
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Cập nhật loại sản phẩm thành công.",
+            Data = null
+        });
+    }
+
+    [HttpDelete("{id}")]
+    public IActionResult Delete(int id)
+    {
+        _categoryService.Delete(id);
+
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Xóa loại sản phẩm thành công.",
+            Data = null
+        });
+    }
 }
