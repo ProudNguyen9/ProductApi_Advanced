@@ -1,3 +1,4 @@
+using AutoMapper;
 using ProductApi_Advanced.DTOs;
 using ProductApi_Advanced.Exceptions;
 using ProductApi_Advanced.Models;
@@ -8,22 +9,21 @@ public class ProductService : IProductService
 {
     private readonly IProductRepository _productRepo;
     private readonly ICategoryRepository _categoryRepo;
-
-    public ProductService(IProductRepository productRepo, ICategoryRepository categoryRepo)
+     private readonly IMapper _mapper;
+    public ProductService(IProductRepository productRepo, ICategoryRepository categoryRepo, IMapper mapper)
     {
         _productRepo = productRepo;
         _categoryRepo = categoryRepo;
+        _mapper = mapper;
     }
     public void Add(ProductCreateDto product)
     {
 
-
         Product productModel = new Product();
-        productModel.Name = product.Name.Trim();
-        productModel.Price = product.Price;
-        productModel.Quantity = product.Quantity;
-        productModel.CategoryId = product.CategoryId;
+        productModel = _mapper.Map<Product> (product);
         productModel.CreatedAt = DateTime.UtcNow;
+
+
         if (_productRepo.ExistsByNameAndCategory(product.Name, product.CategoryId))
         {
             throw new BadRequestException("sản phẩm đã tồn tại trong cùng loại ");
@@ -137,16 +137,7 @@ public class ProductService : IProductService
             return null;
         }
 
-        return new ProductResponseDto
-        {
-            Id = product.Id,
-            Name = product.Name,
-            Price = product.Price,
-            Quantity = product.Quantity,
-            CategoryName = product.Category?.Name ?? string.Empty,
-            CreatedAt = product.CreatedAt,
-            UpdatedAt = product.UpdatedAt
-        };
+        return _mapper.Map<ProductResponseDto>(product);
     }
 
     public void Update(int id, ProductUpdateDto product)

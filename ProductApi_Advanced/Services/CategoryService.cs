@@ -1,3 +1,4 @@
+using AutoMapper;
 using ProductApi_Advanced.DTOs;
 using ProductApi_Advanced.Exceptions;
 using ProductApi_Advanced.Models;
@@ -8,23 +9,18 @@ namespace ProductApi_Advanced.Services;
 public class CategoryService : ICategoryService
 {
     private readonly ICategoryRepository _categoryRepo;
-
-    public CategoryService(ICategoryRepository categoryRepo)
+     private readonly IMapper _mapper;
+    public CategoryService(ICategoryRepository categoryRepo , IMapper mapper)
     {
         _categoryRepo = categoryRepo;
+        _mapper=mapper;
     }
 
     public List<CategoryResponseDto> GetAll()
     {
-        return _categoryRepo.GetAll()
-            .Select(c => new CategoryResponseDto
-            {
-                Id = c.Id,
-                Name = c.Name,
-                CreatedAt = c.CreatedAt,
-                UpdatedAt = c.UpdatedAt
-            })
-            .ToList();
+        var categories = _categoryRepo.GetAll();
+
+        return _mapper.Map<List<CategoryResponseDto>>(categories);
     }
 
     public CategoryResponseDto? GetById(int id)
@@ -36,13 +32,7 @@ public class CategoryService : ICategoryService
             return null;
         }
 
-        return new CategoryResponseDto
-        {
-            Id = category.Id,
-            Name = category.Name,
-            CreatedAt = category.CreatedAt,
-            UpdatedAt = category.UpdatedAt
-        };
+         return _mapper.Map<CategoryResponseDto> (category);
     }
 
     public void Add(CategoryCreateDto category)
