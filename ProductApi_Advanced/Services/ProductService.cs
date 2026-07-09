@@ -28,6 +28,10 @@ public class ProductService : IProductService
         {
             throw new BadRequestException("sản phẩm đã tồn tại trong cùng loại ");
         }
+         if (!_categoryRepo.Exists(product.CategoryId))
+        {
+            throw new NotFoundException("Không tìm thấy loại sản phẩm.");
+        }
         _productRepo.Add(productModel);
         _productRepo.Save();
     }
