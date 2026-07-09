@@ -1,4 +1,5 @@
 using ProductApi_Advanced.Models;
+using ProductApi_Advanced.Exceptions;
 using System.Text.Json;
 
 namespace ProductApi_Advanced.Middleware;
@@ -27,20 +28,39 @@ public class GlobalExceptionMiddleware
     }
 
     private static async Task HandleExceptionAsync(HttpContext context, Exception exception)
+{
+    context.Response.ContentType = "application/json";
+
+    int statusCode;
+    string message;
+
+    if (exception is NotFoundException)
     {
-        context.Response.ContentType = "application/json";
-
-        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-
-        var response = new ApiResponse<object>
-        {
-            Success = false,
-            Message = "Đã xảy ra lỗi hệ thống.",
-            Data = null
-        };
-
-        var json = JsonSerializer.Serialize(response);
-
-        await context.Response.WriteAsync(json);
+        statusCode = StatusCodes.Status404NotFound;
+        message = exception.Message;
     }
+    else if (exception is BadRequestException)
+    {
+        statusCode = StatusCodes.Status400BadRequest;
+        message = exception.Message;
+    }
+    else
+    {
+        statusCode = StatusCodes.Status500InternalServerError;
+        message = "Đã xảy ra lỗi hệ thống.";
+    }
+
+    context.Response.StatusCode = statusCode;
+
+    var response = new ApiResponse<object>
+    {
+        Success = false,
+        Message = message,
+        Data = null
+    };
+
+    var json = JsonSerializer.Serialize(response);
+
+    await context.Response.WriteAsync(json);
+}
 }

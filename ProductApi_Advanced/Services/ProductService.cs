@@ -1,4 +1,5 @@
 using ProductApi_Advanced.DTOs;
+using ProductApi_Advanced.Exceptions;
 using ProductApi_Advanced.Models;
 using ProductApi_Advanced.Repositories;
 using ProductApi_Advanced.Services;
@@ -25,7 +26,7 @@ public class ProductService : IProductService
         productModel.CreatedAt = DateTime.UtcNow;
         if (_productRepo.ExistsByNameAndCategory(product.Name, product.CategoryId))
         {
-            throw new Exception("sản phẩm đã tồn tại trong cùng loại ");
+            throw new BadRequestException("sản phẩm đã tồn tại trong cùng loại ");
         }
         _productRepo.Add(productModel);
         _productRepo.Save();
@@ -35,7 +36,7 @@ public class ProductService : IProductService
     {
         if (!_productRepo.Exists(productId))
         {
-            throw new Exception("Không tìm thấy sản phẩm.");
+            throw new NotFoundException("Không tìm thấy sản phẩm.");
         }
 
         _productRepo.Delete(productId);
@@ -108,19 +109,19 @@ public class ProductService : IProductService
 
         if (oldProduct == null)
         {
-            throw new Exception("Không tìm thấy sản phẩm.");
+            throw new NotFoundException("Không tìm thấy sản phẩm.");
         }
 
         if (!_categoryRepo.Exists(product.CategoryId))
         {
-            throw new Exception("Không tìm thấy loại sản phẩm.");
+            throw new NotFoundException("Không tìm thấy loại sản phẩm.");
         }
 
         var productName = product.Name.Trim();
 
         if (_productRepo.ExistsByNameAndCategory(productName, product.CategoryId, id))
         {
-            throw new Exception("Sản phẩm đã tồn tại trong cùng loại.");
+            throw new NotFoundException("Sản phẩm đã tồn tại trong cùng loại.");
         }
 
         oldProduct.Name = productName;
