@@ -17,14 +17,11 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll(
-        [FromQuery] string? search,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 5)
+    public IActionResult GetAll([FromQuery] ProductQueryDto query)
     {
-        var products = _productService.GetAll(search, page, pageSize);
+        var products = _productService.GetAll(query);
 
-        return Ok(new ApiResponse<List<ProductResponseDto>>
+        return Ok(new ApiResponse<PagedResultDto<ProductResponseDto>>
         {
             Success = true,
             Message = "Lấy sản phẩm thành công",

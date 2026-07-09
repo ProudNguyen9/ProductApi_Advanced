@@ -5,13 +5,13 @@ namespace ProductApi_Advanced.Services;
 
 public interface IProductService
 {
-    List<ProductResponseDto> GetAll(string? search, int page = 1, int pageSize = 5);
+    PagedResultDto<ProductResponseDto> GetAll(ProductQueryDto query);
 
-    ProductResponseDto ? GetById(int id);
+    ProductResponseDto? GetById(int id);
 
     void Add(ProductCreateDto product);
 
-    void Update(int id,ProductUpdateDto product);
+    void Update(int id, ProductUpdateDto product);
 
     void Delete(int productid);
 }

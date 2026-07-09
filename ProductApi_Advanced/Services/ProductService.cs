@@ -43,32 +43,48 @@ public class ProductService : IProductService
         _productRepo.Save();
     }
 
-    public List<ProductResponseDto> GetAll(string? search, int page = 1, int pageSize = 5)
+    public PagedResultDto<ProductResponseDto> GetAll(ProductQueryDto query)
     {
         // Page phải >= 1
-        if (page < 1)
+        if (query.Page < 1)
         {
-            page = 1;
+            query.Page = 1;
         }
 
         // PageSize phải >= 1
-        if (pageSize < 1)
+        if (query.PageSize < 1)
         {
-            pageSize = 5;
+            query.PageSize = 5;
         }
 
         // Giới hạn số bản ghi tối đa mỗi trang
-        if (pageSize > 100)
+        if (query.PageSize > 100)
         {
-            pageSize = 100;
+            query.PageSize = 100;
         }
 
         // Xóa khoảng trắng đầu cuối của từ khóa
-        search = string.IsNullOrWhiteSpace(search)
+        query.Search = string.IsNullOrWhiteSpace(query.Search)
             ? null
-            : search.Trim();
+            : query.Search.Trim();
 
-        return _productRepo.GetAll(search, page, pageSize)
+        query.SortBy = string.IsNullOrWhiteSpace(query.SortBy)
+            ? null
+            : query.SortBy.Trim();
+
+        query.SortOrder = string.IsNullOrWhiteSpace(query.SortOrder)
+            ? "asc"
+            : query.SortOrder.Trim().ToLower();
+
+        if (query.SortOrder != "asc" && query.SortOrder != "desc")
+        {
+            query.SortOrder = "asc";
+        }
+
+        var totalItems = _productRepo.Count(query);
+        var totalPages = (int)Math.Ceiling(totalItems / (double)query.PageSize);
+
+        var items = _productRepo.GetAll(query)
           .Select(p => new ProductResponseDto
           {
               Id = p.Id,
@@ -80,6 +96,13 @@ public class ProductService : IProductService
               UpdatedAt = p.UpdatedAt
           })
           .ToList();
+
+        return new PagedResultDto<ProductResponseDto>
+        {
+            Items = items,
+            TotalItems = totalItems,
+            TotalPages = totalPages
+        };
     }
 
     public ProductResponseDto? GetById(int id)

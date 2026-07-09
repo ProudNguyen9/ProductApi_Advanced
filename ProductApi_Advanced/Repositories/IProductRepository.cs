@@ -5,7 +5,9 @@ namespace ProductApi_Advanced.Repositories;
 
 public interface IProductRepository
 {
-    List<Product> GetAll(string? search, int page = 1, int pagesize = 5);
+    List<Product> GetAll(ProductQueryDto query);
+
+    int Count(ProductQueryDto query);
 
     Product? GetById(int id);
     void Add(Product product);

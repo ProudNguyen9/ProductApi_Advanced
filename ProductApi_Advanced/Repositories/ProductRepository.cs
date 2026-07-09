@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProductApi_Advanced.Data;
+using ProductApi_Advanced.DTOs;
 using ProductApi_Advanced.Models;
 
 namespace ProductApi_Advanced.Repositories;
@@ -13,22 +14,64 @@ public class ProductRepository : IProductRepository
         _context = context;
     }
 
-    public List<Product> GetAll(string? search, int page = 1, int pageSize = 5)
+    public List<Product> GetAll(ProductQueryDto queryDto)
+    {
+        var query = BuildQuery(queryDto);
+
+        query = queryDto.SortBy?.ToLower() switch
+        {
+            "name" => queryDto.SortOrder == "desc"
+                ? query.OrderByDescending(p => p.Name)
+                : query.OrderBy(p => p.Name),
+
+            "price" => queryDto.SortOrder == "desc"
+                ? query.OrderByDescending(p => p.Price)
+                : query.OrderBy(p => p.Price),
+
+            "quantity" => queryDto.SortOrder == "desc"
+                ? query.OrderByDescending(p => p.Quantity)
+                : query.OrderBy(p => p.Quantity),
+
+            "category" => queryDto.SortOrder == "desc"
+                ? query.OrderByDescending(p => p.Category!.Name)
+                : query.OrderBy(p => p.Category!.Name),
+
+            "createdat" => queryDto.SortOrder == "desc"
+                ? query.OrderByDescending(p => p.CreatedAt)
+                : query.OrderBy(p => p.CreatedAt),
+
+            _ => query.OrderBy(p => p.Id)
+        };
+
+        return query
+            .Skip((queryDto.Page - 1) * queryDto.PageSize)
+            .Take(queryDto.PageSize)
+            .ToList();
+    }
+
+    public int Count(ProductQueryDto queryDto)
+    {
+        return BuildQuery(queryDto).Count();
+    }
+
+    private IQueryable<Product> BuildQuery(ProductQueryDto queryDto)
     {
         var query = _context.Products
             .Include(p => p.Category)
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(search))
+        if (!string.IsNullOrWhiteSpace(queryDto.Search))
         {
             query = query.Where(p =>
-                p.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
+                p.Name.ToLower().Contains(queryDto.Search.ToLower()));
         }
 
-        return query
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToList();
+        if (queryDto.CategoryId.HasValue)
+        {
+            query = query.Where(p => p.CategoryId == queryDto.CategoryId.Value);
+        }
+
+        return query;
     }
 
     public Product? GetById(int id)
@@ -42,14 +85,17 @@ public class ProductRepository : IProductRepository
     {
         _context.Products.Add(product);
     }
+
     public void Update(Product product)
     {
         _context.Products.Update(product);
     }
+
     public void Delete(Product product)
     {
         _context.Products.Remove(product);
     }
+
     public void Delete(int productId)
     {
         var product = _context.Products.Find(productId);
@@ -59,6 +105,7 @@ public class ProductRepository : IProductRepository
             _context.Products.Remove(product);
         }
     }
+
     public bool ExistsByNameAndCategory(string name, int categoryId)
     {
         return _context.Products.Any(p =>
@@ -78,6 +125,7 @@ public class ProductRepository : IProductRepository
     {
         _context.SaveChanges();
     }
+
     public bool Exists(int id)
     {
         return _context.Products.Any(p => p.Id == id);
