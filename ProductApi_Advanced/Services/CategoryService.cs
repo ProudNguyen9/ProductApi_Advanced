@@ -108,7 +108,6 @@ public class CategoryService : ICategoryService
         {
             throw new BadRequestException("Không thể xóa loại sản phẩm đang có sản phẩm.");
         }
-
         _categoryRepo.Delete(id);
         _categoryRepo.Save();
     }
