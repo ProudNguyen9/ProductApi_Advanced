@@ -111,4 +111,23 @@ public class CategoryService : ICategoryService
         _categoryRepo.Delete(id);
         _categoryRepo.Save();
     }
+    public void Restore(int id)
+    {
+        var category = _categoryRepo.GetByIdIncludingDeleted(id);
+
+        if (category == null)
+        {
+            throw new NotFoundException("Không tìm thấy loại sản phẩm.");
+        }
+
+        if (!category.IsDeleted)
+        {
+            throw new BadRequestException("Loại sản phẩm chưa bị xóa.");
+        }
+
+        category.IsDeleted = false;
+        category.UpdatedAt = DateTime.UtcNow;
+        _categoryRepo.Update(category);
+        _categoryRepo.Save();
+    }
 }

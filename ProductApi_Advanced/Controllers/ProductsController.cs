@@ -91,4 +91,16 @@ public class ProductsController : ControllerBase
             Data = null
         });
     }
+    [HttpPatch("{id}/restore")]
+    public IActionResult Restore(int id)
+    {
+        _productService.Restore(id);
+
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Khôi phục thành công.",
+            Data = null
+        });
+    }
 }

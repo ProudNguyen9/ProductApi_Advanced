@@ -13,4 +13,5 @@ public interface ICategoryService
     void Update(int id, CategoryUpdateDto category);
 
     void Delete(int id);
+    void Restore(int id);
 }

@@ -71,4 +71,9 @@ public class CategoryRepository : ICategoryRepository
     {
         _context.SaveChanges();
     }
+     public Category? GetByIdIncludingDeleted(int id)
+    {
+        return _context.Categories
+            .FirstOrDefault(p => p.Id == id);
+    }
 }

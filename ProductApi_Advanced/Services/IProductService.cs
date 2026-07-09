@@ -14,4 +14,5 @@ public interface IProductService
     void Update(int id, ProductUpdateDto product);
 
     void Delete(int productid);
+    void Restore(int id);
 }

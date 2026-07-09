@@ -28,7 +28,7 @@ public class ProductService : IProductService
         {
             throw new BadRequestException("sản phẩm đã tồn tại trong cùng loại ");
         }
-         if (!_categoryRepo.Exists(product.CategoryId))
+        if (!_categoryRepo.Exists(product.CategoryId))
         {
             throw new NotFoundException("Không tìm thấy loại sản phẩm.");
         }
@@ -44,6 +44,25 @@ public class ProductService : IProductService
         }
 
         _productRepo.Delete(productId);
+        _productRepo.Save();
+    }
+    public void Restore(int id)
+    {
+        var product = _productRepo.GetByIdIncludingDeleted(id);
+
+        if (product == null)
+        {
+            throw new NotFoundException("Không tìm thấy sản phẩm.");
+        }
+
+        if (!product.IsDeleted)
+        {
+            throw new BadRequestException("Sản phẩm chưa bị xóa.");
+        }
+
+        product.IsDeleted = false;
+        product.UpdatedAt = DateTime.UtcNow;
+        _productRepo.Update(product);
         _productRepo.Save();
     }
 

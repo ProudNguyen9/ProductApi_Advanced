@@ -82,6 +82,13 @@ public class ProductRepository : IProductRepository
             .FirstOrDefault(p => p.Id == id && !p.IsDeleted);
     }
 
+    public Product? GetByIdIncludingDeleted(int id)
+    {
+        return _context.Products
+            .Include(p => p.Category)
+            .FirstOrDefault(p => p.Id == id);
+    }
+
     public void Add(Product product)
     {
         _context.Products.Add(product);

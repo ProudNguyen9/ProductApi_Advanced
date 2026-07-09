@@ -11,6 +11,7 @@ public interface ICategoryRepository
     void Add(Category category);
 
     void Update(Category category);
+    Category? GetByIdIncludingDeleted(int id);
 
     void Delete(int id);
 

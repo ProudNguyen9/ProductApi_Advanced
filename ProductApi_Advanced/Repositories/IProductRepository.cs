@@ -10,6 +10,7 @@ public interface IProductRepository
     int Count(ProductQueryDto query);
 
     Product? GetById(int id);
+    Product? GetByIdIncludingDeleted(int id);
     void Add(Product product);
     void Update(Product product);
     void Delete(int id);
